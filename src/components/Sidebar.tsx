@@ -4,14 +4,8 @@ import { useGame } from "@/lib/GameContext";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Sidebar() {
-  const { state, dispatch } = useGame();
+  const { state, dispatch, offerDraw, acceptDraw, declineDraw } = useGame();
   const { gameState, localPlayer, gameMode } = state;
-
-  const handleOfferDraw = () => {
-    if (localPlayer && !gameState.winner) {
-      dispatch({ type: "OFFER_DRAW", player: localPlayer });
-    }
-  };
 
   return (
     <div className="bg-gray-900/80 backdrop-blur-sm rounded-2xl p-5 w-60 border border-gray-700/50 flex flex-col gap-4">
@@ -84,7 +78,7 @@ export default function Sidebar() {
         <div className="border-t border-gray-700/50 pt-3">
           {gameMode === "local" || gameMode === "bot" ? (
             <button
-              onClick={handleOfferDraw}
+              onClick={offerDraw}
               className="w-full px-3 py-1.5 bg-red-700/60 hover:bg-red-700 rounded text-sm text-gray-200 transition-colors"
             >
               Resign
@@ -97,18 +91,13 @@ export default function Sidebar() {
               </p>
               <div className="flex gap-2">
                 <button
-                  onClick={() => dispatch({ type: "ACCEPT_DRAW" })}
+                  onClick={acceptDraw}
                   className="flex-1 px-3 py-1.5 bg-green-600/80 hover:bg-green-600 rounded text-sm text-white transition-colors"
                 >
                   Accept
                 </button>
                 <button
-                  onClick={() =>
-                    dispatch({
-                      type: "SET_GAME_STATE",
-                      state: { ...gameState, drawOfferedBy: null },
-                    })
-                  }
+                  onClick={declineDraw}
                   className="flex-1 px-3 py-1.5 bg-red-600/80 hover:bg-red-600 rounded text-sm text-white transition-colors"
                 >
                   Decline
@@ -121,7 +110,7 @@ export default function Sidebar() {
             </p>
           ) : (
             <button
-              onClick={handleOfferDraw}
+              onClick={offerDraw}
               className="w-full px-3 py-1.5 bg-gray-700/60 hover:bg-gray-700 rounded text-sm text-gray-300 transition-colors"
             >
               Offer Draw

@@ -17,7 +17,7 @@ interface MultiplayerHandlerProps {
 }
 
 export default function MultiplayerHandler({ roomId }: MultiplayerHandlerProps) {
-  const { state, dispatch, setOnMoveCallback } = useGame();
+  const { state, dispatch, setOnMoveCallback, setOnDrawCallback } = useGame();
   const gameStateRef = useRef<GameState>(state.gameState);
   const ablyRef = useRef<Ably.Realtime | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,9 +52,13 @@ export default function MultiplayerHandler({ roomId }: MultiplayerHandlerProps) 
 
     const channel = ably.channels.get(`abalone:${roomId}`);
 
-    // Register the move callback so local moves get sent via Ably
+    // Register callbacks so local actions get sent via Ably
     setOnMoveCallback((marbles: Coord[], direction: Coord) => {
       channel.publish("move", { marbles, direction }).catch(console.error);
+    });
+
+    setOnDrawCallback((action, player) => {
+      channel.publish("draw", { action, player }).catch(console.error);
     });
 
     // Handle connection state changes
@@ -136,6 +140,7 @@ export default function MultiplayerHandler({ roomId }: MultiplayerHandlerProps) 
       const { action, player } = msg.data;
       if (action === "offer") dispatch({ type: "OFFER_DRAW", player });
       else if (action === "accept") dispatch({ type: "ACCEPT_DRAW" });
+      else if (action === "decline") dispatch({ type: "DECLINE_DRAW" });
     });
 
     return () => {
