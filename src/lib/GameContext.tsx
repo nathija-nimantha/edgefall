@@ -18,12 +18,15 @@ interface Selection {
   validTargets: { target: Coord; direction: Coord; isPush: boolean }[];
 }
 
+export type GameMode = "online" | "local" | "bot";
+
 export interface GameContextState {
   gameState: GameState;
   selection: Selection;
   localPlayer: Player | null;
   gameStarted: boolean;
   opponentConnected: boolean;
+  gameMode: GameMode;
 }
 
 export type GameAction =
@@ -35,6 +38,7 @@ export type GameAction =
   | { type: "SET_LOCAL_PLAYER"; player: Player }
   | { type: "SET_OPPONENT_CONNECTED"; connected: boolean }
   | { type: "SET_GAME_STARTED"; started: boolean }
+  | { type: "SET_GAME_MODE"; mode: GameMode }
   | { type: "BOT_MOVE"; marbles: Coord[]; direction: Coord }
   | { type: "OFFER_DRAW"; player: Player }
   | { type: "ACCEPT_DRAW" }
@@ -128,11 +132,24 @@ function gameReducer(state: GameContextState, action: GameAction): GameContextSt
     case "SET_GAME_STARTED":
       return { ...state, gameStarted: action.started };
 
-    case "OFFER_DRAW":
+    case "SET_GAME_MODE":
+      return { ...state, gameMode: action.mode };
+
+    case "OFFER_DRAW": {
+      // In local/bot mode, offering a draw = resign (opponent wins immediately)
+      if (state.gameMode === "local" || state.gameMode === "bot") {
+        const winner: Player = action.player === "black" ? "white" : "black";
+        return {
+          ...state,
+          gameState: { ...state.gameState, winner, drawOfferedBy: null },
+          selection: { marbles: [], validTargets: [] },
+        };
+      }
       return {
         ...state,
         gameState: { ...state.gameState, drawOfferedBy: action.player },
       };
+    }
 
     case "ACCEPT_DRAW":
       return {
@@ -172,6 +189,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     localPlayer: null,
     gameStarted: false,
     opponentConnected: false,
+    gameMode: "online",
   });
 
   const onMoveRef = useRef<MoveCallback | null>(null);

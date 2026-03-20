@@ -114,6 +114,7 @@ function LocalGameInner() {
   const { state, dispatch } = useGame();
 
   useEffect(() => {
+    dispatch({ type: "SET_GAME_MODE", mode: "local" });
     dispatch({ type: "SET_LOCAL_PLAYER", player: state.gameState.currentPlayer });
     dispatch({ type: "SET_GAME_STARTED", started: true });
     dispatch({ type: "SET_OPPONENT_CONNECTED", connected: true });
@@ -141,6 +142,7 @@ function BotGameInner() {
 
   useEffect(() => {
     // Human plays black, bot plays white
+    dispatch({ type: "SET_GAME_MODE", mode: "bot" });
     dispatch({ type: "SET_LOCAL_PLAYER", player: "black" });
     dispatch({ type: "SET_GAME_STARTED", started: true });
     dispatch({ type: "SET_OPPONENT_CONNECTED", connected: true });
