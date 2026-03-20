@@ -3,7 +3,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Globe, Bot, Users } from "lucide-react";
+import { Globe, Bot, Users, BookOpen } from "lucide-react";
+import Link from "next/link";
 import { GameProvider, useGame } from "@/lib/GameContext";
 import GameView from "@/components/GameView";
 import BotHandler from "@/components/BotHandler";
@@ -386,9 +387,25 @@ function MainMenu({
             />
           </div>
 
+          {/* Learn link */}
+          <motion.div
+            className="mt-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 2.2, duration: 0.8 }}
+          >
+            <Link
+              href="/learn"
+              className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-amber-300 transition-colors group"
+            >
+              <BookOpen size={16} className="group-hover:text-amber-400 transition-colors" />
+              <span>How to Play</span>
+            </Link>
+          </motion.div>
+
           {/* Footer tagline */}
           <motion.p
-            className="mt-10 text-xs text-gray-600 tracking-wide"
+            className="mt-4 text-xs text-gray-600 tracking-wide"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2.4, duration: 1 }}
