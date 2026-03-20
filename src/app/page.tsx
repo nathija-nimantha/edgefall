@@ -4,15 +4,24 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { GameProvider, useGame } from "@/lib/GameContext";
 import GameView from "@/components/GameView";
+import BotHandler from "@/components/BotHandler";
 
 export default function Home() {
   const router = useRouter();
-  const [mode, setMode] = useState<"menu" | "local">("menu");
+  const [mode, setMode] = useState<"menu" | "local" | "bot">("menu");
 
   const createRoom = () => {
     const roomId = Math.random().toString(36).slice(2, 8);
     router.push(`/game/${roomId}`);
   };
+
+  if (mode === "bot") {
+    return (
+      <GameProvider>
+        <BotGame onBack={() => setMode("menu")} />
+      </GameProvider>
+    );
+  }
 
   if (mode === "local") {
     return (
@@ -66,6 +75,12 @@ export default function Home() {
             Play Online
           </button>
           <button
+            onClick={() => setMode("bot")}
+            className="w-full py-4 px-6 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-xl font-semibold text-lg transition-all shadow-lg hover:shadow-emerald-900/30 active:scale-[0.98]"
+          >
+            Play vs Bot
+          </button>
+          <button
             onClick={() => setMode("local")}
             className="w-full py-4 px-6 bg-gray-800/80 hover:bg-gray-700/80 text-gray-200 rounded-xl font-semibold text-lg transition-all border border-gray-700/50 active:scale-[0.98]"
           >
@@ -105,4 +120,36 @@ function LocalGameInner() {
   }, [state.gameState.currentPlayer, dispatch]);
 
   return <GameView roomId="local" isLocal />;
+}
+
+function BotGame({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="relative">
+      <button
+        onClick={onBack}
+        className="fixed top-4 left-4 z-50 px-4 py-2 bg-gray-800/80 hover:bg-gray-700 text-gray-300 rounded-lg text-sm border border-gray-700/50 transition-colors"
+      >
+        Back
+      </button>
+      <BotGameInner />
+    </div>
+  );
+}
+
+function BotGameInner() {
+  const { dispatch } = useGame();
+
+  useEffect(() => {
+    // Human plays black, bot plays white
+    dispatch({ type: "SET_LOCAL_PLAYER", player: "black" });
+    dispatch({ type: "SET_GAME_STARTED", started: true });
+    dispatch({ type: "SET_OPPONENT_CONNECTED", connected: true });
+  }, [dispatch]);
+
+  return (
+    <>
+      <BotHandler botPlayer="white" />
+      <GameView roomId="bot" isLocal />
+    </>
+  );
 }
