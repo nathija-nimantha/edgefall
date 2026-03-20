@@ -35,6 +35,7 @@ export type GameAction =
   | { type: "SET_LOCAL_PLAYER"; player: Player }
   | { type: "SET_OPPONENT_CONNECTED"; connected: boolean }
   | { type: "SET_GAME_STARTED"; started: boolean }
+  | { type: "BOT_MOVE"; marbles: Coord[]; direction: Coord }
   | { type: "OFFER_DRAW"; player: Player }
   | { type: "ACCEPT_DRAW" }
   | { type: "RESET_GAME" };
@@ -94,6 +95,20 @@ function gameReducer(state: GameContextState, action: GameAction): GameContextSt
       const newGameState = applyMoveToGameState(
         state.gameState,
         state.selection.marbles,
+        action.direction
+      );
+      if (!newGameState) return state;
+      return {
+        ...state,
+        gameState: newGameState,
+        selection: { marbles: [], validTargets: [] },
+      };
+    }
+
+    case "BOT_MOVE": {
+      const newGameState = applyMoveToGameState(
+        state.gameState,
+        action.marbles,
         action.direction
       );
       if (!newGameState) return state;
