@@ -42,6 +42,7 @@ export type GameAction =
   | { type: "BOT_MOVE"; marbles: Coord[]; direction: Coord }
   | { type: "OFFER_DRAW"; player: Player }
   | { type: "ACCEPT_DRAW" }
+  | { type: "DECLINE_DRAW" }
   | { type: "RESET_GAME" };
 
 function gameReducer(state: GameContextState, action: GameAction): GameContextState {
@@ -157,6 +158,12 @@ function gameReducer(state: GameContextState, action: GameAction): GameContextSt
         gameState: { ...state.gameState, winner: "black", drawOfferedBy: null },
       };
 
+    case "DECLINE_DRAW":
+      return {
+        ...state,
+        gameState: { ...state.gameState, drawOfferedBy: null },
+      };
+
     case "RESET_GAME":
       return {
         ...state,
@@ -170,6 +177,7 @@ function gameReducer(state: GameContextState, action: GameAction): GameContextSt
 }
 
 type MoveCallback = (marbles: Coord[], direction: Coord) => void;
+type DrawCallback = (action: "offer" | "accept" | "decline", player?: Player) => void;
 
 interface GameContextValue {
   state: GameContextState;
@@ -177,7 +185,11 @@ interface GameContextValue {
   selectMarble: (coord: Coord) => void;
   clearSelection: () => void;
   makeMove: (direction: Coord) => Coord[] | null;
+  offerDraw: () => void;
+  acceptDraw: () => void;
+  declineDraw: () => void;
   setOnMoveCallback: (cb: MoveCallback) => void;
+  setOnDrawCallback: (cb: DrawCallback) => void;
 }
 
 const GameContext = createContext<GameContextValue | null>(null);
@@ -193,10 +205,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   });
 
   const onMoveRef = useRef<MoveCallback | null>(null);
+  const onDrawRef = useRef<DrawCallback | null>(null);
   const selectionRef = useRef(state.selection);
   const gameStateRef = useRef(state.gameState);
+  const localPlayerRef = useRef(state.localPlayer);
   selectionRef.current = state.selection;
   gameStateRef.current = state.gameState;
+  localPlayerRef.current = state.localPlayer;
 
   const selectMarble = useCallback((coord: Coord) => {
     dispatch({ type: "SELECT_MARBLE", coord });
@@ -225,13 +240,34 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return marbles;
   }, []);
 
+  const offerDraw = useCallback(() => {
+    const player = localPlayerRef.current;
+    if (!player || gameStateRef.current.winner) return;
+    dispatch({ type: "OFFER_DRAW", player });
+    onDrawRef.current?.("offer", player);
+  }, []);
+
+  const acceptDraw = useCallback(() => {
+    dispatch({ type: "ACCEPT_DRAW" });
+    onDrawRef.current?.("accept");
+  }, []);
+
+  const declineDraw = useCallback(() => {
+    dispatch({ type: "DECLINE_DRAW" });
+    onDrawRef.current?.("decline");
+  }, []);
+
   const setOnMoveCallback = useCallback((cb: MoveCallback) => {
     onMoveRef.current = cb;
   }, []);
 
+  const setOnDrawCallback = useCallback((cb: DrawCallback) => {
+    onDrawRef.current = cb;
+  }, []);
+
   return (
     <GameContext.Provider
-      value={{ state, dispatch, selectMarble, clearSelection, makeMove, setOnMoveCallback }}
+      value={{ state, dispatch, selectMarble, clearSelection, makeMove, offerDraw, acceptDraw, declineDraw, setOnMoveCallback, setOnDrawCallback }}
     >
       {children}
     </GameContext.Provider>
