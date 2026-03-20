@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export default function Sidebar() {
   const { state, dispatch } = useGame();
-  const { gameState, localPlayer } = state;
+  const { gameState, localPlayer, gameMode } = state;
 
   const handleOfferDraw = () => {
     if (localPlayer && !gameState.winner) {
@@ -79,11 +79,18 @@ export default function Sidebar() {
         />
       </div>
 
-      {/* Draw controls */}
+      {/* Draw / Resign controls */}
       {!gameState.winner && (
         <div className="border-t border-gray-700/50 pt-3">
-          {gameState.drawOfferedBy &&
-          gameState.drawOfferedBy !== localPlayer ? (
+          {gameMode === "local" || gameMode === "bot" ? (
+            <button
+              onClick={handleOfferDraw}
+              className="w-full px-3 py-1.5 bg-red-700/60 hover:bg-red-700 rounded text-sm text-gray-200 transition-colors"
+            >
+              Resign
+            </button>
+          ) : gameState.drawOfferedBy &&
+            gameState.drawOfferedBy !== localPlayer ? (
             <div className="space-y-2">
               <p className="text-sm text-amber-400 text-center">
                 Opponent offers a draw
