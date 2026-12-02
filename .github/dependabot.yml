@@ -5,6 +5,14 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    ignore:
+      # Majors that the lint toolchain doesn't support yet: typescript-eslint rejects TS 7, and
+      # eslint-config-next's bundled plugins (import, jsx-a11y, react) don't declare ESLint 10.
+      # Remove these once eslint-config-next and typescript-eslint support them.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
     groups:
       next-react:
         patterns: ["next", "eslint-config-next", "react", "react-dom", "@types/react", "@types/react-dom"]
