@@ -4,33 +4,35 @@ import { useEffect, useRef } from "react";
 import type { GameState, Player } from "./engine";
 import { play, vibrate } from "./sound";
 
-/** Plays move/push/eject/game-over sounds whenever the game advances. */
+/**
+ * Plays move/push/eject/game-over sounds when the game advances by one move or ends live.
+ * Jumps of several moves (restoring a saved game, online resync, undo) stay silent.
+ */
 export function useGameSounds(game: GameState, perspective: Player | null) {
-  const prevPly = useRef(game.ply);
-  const prevResult = useRef(game.result);
+  const prev = useRef({ ply: game.ply, result: game.result });
 
   useEffect(() => {
-    if (game.ply > prevPly.current) {
+    const before = prev.current;
+    prev.current = { ply: game.ply, result: game.result };
+    const oneMove = game.ply === before.ply + 1;
+
+    if (oneMove) {
       const last = game.history[game.history.length - 1];
-      if (last) {
-        if (last.effect.ejectedFrom >= 0) {
-          play("eject");
-          vibrate([18, 40, 30]);
-        } else if (last.effect.pushed > 0) {
-          play("push");
-          vibrate(12);
-        } else play("move");
-      }
+      if (last?.effect.ejectedFrom >= 0) {
+        play("eject");
+        vibrate([18, 40, 30]);
+      } else if (last?.effect.pushed) {
+        play("push");
+        vibrate(12);
+      } else if (last) play("move");
     }
-    prevPly.current = game.ply;
-  }, [game.ply, game.history]);
 
-  useEffect(() => {
-    if (game.result && !prevResult.current) {
-      const r = game.result;
+    const endedLive = game.result && !before.result && (oneMove || game.ply === before.ply);
+    if (endedLive) {
+      const r = game.result!;
       const lost = perspective && r.kind !== "draw" && r.winner !== perspective;
-      setTimeout(() => play(lost ? "lose" : "win"), 350);
+      const t = setTimeout(() => play(lost ? "lose" : "win"), 350);
+      return () => clearTimeout(t);
     }
-    prevResult.current = game.result;
-  }, [game.result, perspective]);
+  }, [game, perspective]);
 }

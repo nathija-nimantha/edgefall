@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import type { ReactNode } from "react";
-import { ArrowLeft } from "lucide-react";
+import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { ButtonLink } from "@/components/ui/Button";
 import { MarbleDot } from "@/components/ui/MarbleDot";
 import { Diagram } from "@/components/learn/Diagram";
+import { BackLink, BackLinkFallback } from "@/components/learn/BackLink";
 import { CAPTURES_TO_WIN, QUIET_PLY_LIMIT } from "@/lib/engine";
 
 export const metadata: Metadata = {
@@ -53,12 +52,9 @@ export default function LearnPage() {
       <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
         <header className="flex h-20 items-center justify-between">
           <Logo />
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-white/5 hover:text-fg"
-          >
-            <ArrowLeft size={16} /> Back to play
-          </Link>
+          <Suspense fallback={<BackLinkFallback />}>
+            <BackLink />
+          </Suspense>
         </header>
 
         <div className="pb-10 pt-8 sm:pt-14">
