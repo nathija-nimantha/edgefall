@@ -3,12 +3,14 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { MotionConfig } from "motion/react";
 import { LogoMark } from "@/components/ui/Logo";
 import { SettingsMenu, SoundToggle } from "./SettingsMenu";
 import { PlayerPlate, type PlateInfo } from "./PlayerPlate";
 import { MoveLog } from "./MoveLog";
 import type { MoveRecord } from "@/lib/engine";
+import { learnHref } from "@/lib/returnPath";
 
 export function GameLayout({
   mode,
@@ -37,6 +39,9 @@ export function GameLayout({
   /** Board is shown rotated 180° (affects move-log arrows). */
   flipped?: boolean;
 }) {
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const returnPath = query ? `${pathname}?${query}` : pathname;
   return (
     <MotionConfig reducedMotion="user">
       <div className="backdrop" aria-hidden />
@@ -56,7 +61,7 @@ export function GameLayout({
             {modeDetail && <span className="text-faint"> · {modeDetail}</span>}
           </div>
           <Link
-            href="/learn"
+            href={learnHref(returnPath)}
             aria-label="How to play"
             title="How to play"
             className="inline-grid size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-white/5 hover:text-fg"

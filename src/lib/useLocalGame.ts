@@ -15,16 +15,21 @@ import {
 import { chooseMove, type BotLevel, type BotRequest } from "./bot";
 import { nextSelection } from "./selection";
 import { play } from "./sound";
+import { restoreGame, serializeGame } from "./savedGame";
 
 export interface LocalGameOptions {
   layout: LayoutId;
   /** When set, this colour is played by the bot. */
   bot?: { side: Player; level: BotLevel };
+  /** Session-storage key: the game survives page changes and refreshes in this tab. */
+  storageKey?: string;
 }
 
 interface State {
   game: GameState;
   selection: number[];
+  /** False until any saved game has been restored; nothing is saved or played before that. */
+  ready: boolean;
 }
 
 type Action =
@@ -33,7 +38,8 @@ type Action =
   | { type: "move"; move: Move }
   | { type: "undo"; plies: number }
   | { type: "resign"; who: Player }
-  | { type: "reset"; layout: LayoutId };
+  | { type: "reset"; layout: LayoutId }
+  | { type: "restore"; game: GameState | null };
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -44,18 +50,21 @@ function reducer(state: State, action: Action): State {
       return state.selection.length ? { ...state, selection: [] } : state;
     case "move": {
       const next = playMove(state.game, action.move);
-      return next ? { game: next, selection: [] } : state;
+      return next ? { ...state, game: next, selection: [] } : state;
     }
     case "undo": {
       const keep = Math.max(0, state.game.history.length - action.plies);
       const moves = state.game.history.slice(0, keep).map((m) => ({ cells: m.cells, dir: m.dir }));
       const game = replay(state.game.layout, moves);
-      return game ? { game, selection: [] } : state;
+      return game ? { ...state, game, selection: [] } : state;
     }
     case "resign":
       return { ...state, game: resignGame(state.game, action.who), selection: [] };
     case "reset":
-      return { game: createGame(action.layout), selection: [] };
+      return { ...state, game: createGame(action.layout), selection: [] };
+    case "restore":
+      if (state.ready) return state;
+      return { game: action.game ?? state.game, selection: [], ready: true };
   }
 }
 
@@ -105,8 +114,10 @@ function useBotWorker() {
   }, []);
 }
 
-export function useLocalGame({ layout, bot }: LocalGameOptions) {
-  const [state, dispatch] = useReducer(reducer, layout, (l) => ({ game: createGame(l), selection: [] }));
+const STORAGE_PREFIX = "edgefall:game:";
+
+export function useLocalGame({ layout, bot, storageKey }: LocalGameOptions) {
+  const [state, dispatch] = useReducer(reducer, layout, (l) => ({ game: createGame(l), selection: [], ready: false }));
   const [thinking, setThinking] = useState(false);
   const runBot = useBotWorker();
   const { game } = state;
@@ -115,9 +126,32 @@ export function useLocalGame({ layout, bot }: LocalGameOptions) {
   const botLevel = bot?.level ?? "medium";
   const actor: Player | null = game.result ? null : botSide === game.turn ? null : game.turn;
 
+  // Restore a saved game once, after mount (session storage isn't available during server rendering).
+  useEffect(() => {
+    let saved: GameState | null = null;
+    if (storageKey) {
+      try {
+        saved = restoreGame(JSON.parse(sessionStorage.getItem(STORAGE_PREFIX + storageKey) ?? "null"), layout);
+      } catch {
+        saved = null;
+      }
+    }
+    dispatch({ type: "restore", game: saved });
+  }, [storageKey, layout]);
+
+  // Save after every change (only once restored, so a fresh board never overwrites a saved game).
+  useEffect(() => {
+    if (!storageKey || !state.ready) return;
+    try {
+      sessionStorage.setItem(STORAGE_PREFIX + storageKey, JSON.stringify(serializeGame(game)));
+    } catch {
+      /* storage full or unavailable: the game still works, it just won't survive a reload */
+    }
+  }, [storageKey, state.ready, game]);
+
   // Bot turn
   useEffect(() => {
-    if (!botSide || game.result || game.turn !== botSide) return;
+    if (!state.ready || !botSide || game.result || game.turn !== botSide) return;
     const started = performance.now();
     const job = runBot({ board: Array.from(game.board), side: botSide, level: botLevel });
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -138,7 +172,7 @@ export function useLocalGame({ layout, bot }: LocalGameOptions) {
       if (timer) clearTimeout(timer);
       setThinking(false);
     };
-  }, [botSide, botLevel, game, runBot]);
+  }, [state.ready, botSide, botLevel, game, runBot]);
 
   const select = useCallback(
     (cell: number) => {

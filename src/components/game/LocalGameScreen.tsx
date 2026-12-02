@@ -20,6 +20,7 @@ export function LocalGameScreen(
   const g = useLocalGame({
     layout: props.layout,
     bot: isBot && botSide ? { side: botSide, level: props.level } : undefined,
+    storageKey: isBot ? `bot:${props.level}:${props.human}:${props.layout}` : `local:${props.layout}`,
   });
   const { game } = g;
   useGameSounds(game, human);

@@ -16,10 +16,15 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-10 rounded-full transition-colors ${checked ? "bg-glacier" : "bg-surface-3"}`}
+        className={`relative inline-flex h-6 w-10 shrink-0 items-center justify-start rounded-full p-0.5 transition-colors duration-200 ${
+          checked ? "bg-glacier" : "bg-surface-3"
+        }`}
       >
         <span
-          className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-[18px]" : "translate-x-0.5"}`}
+          aria-hidden
+          className={`size-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out ${
+            checked ? "translate-x-4" : "translate-x-0"
+          }`}
         />
       </button>
     </label>
