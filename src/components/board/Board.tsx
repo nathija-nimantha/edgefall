@@ -210,6 +210,8 @@ function BoardImpl({
     shadow: `${uid}-shadow`,
     drop: `${uid}-drop`,
     sheen: `${uid}-sheen`,
+    selHalo: `${uid}-selhalo`,
+    selRim: `${uid}-selrim`,
   };
 
   return (
@@ -268,6 +270,18 @@ function BoardImpl({
           <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
           <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
+        {/* Selection: a soft glow on the board and a teal rim light on the marble's edge */}
+        <radialGradient id={ids.selHalo} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0.5" stopColor="var(--color-glacier)" stopOpacity="0.75" />
+          <stop offset="0.75" stopColor="var(--color-glacier)" stopOpacity="0.22" />
+          <stop offset="1" stopColor="var(--color-glacier)" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={ids.selRim} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0.5" stopColor="var(--color-glacier)" stopOpacity="0.06" />
+          <stop offset="0.82" stopColor="var(--color-glacier)" stopOpacity="0.3" />
+          <stop offset="0.95" stopColor="var(--color-glacier)" stopOpacity="0.62" />
+          <stop offset="1" stopColor="var(--color-glacier)" stopOpacity="0.4" />
+        </radialGradient>
         <filter id={ids.drop} x="-20%" y="-20%" width="140%" height="150%">
           <feDropShadow dx="0" dy={S * 1.2} stdDeviation={S * 1.4} floodColor="#000" floodOpacity="0.55" />
         </filter>
@@ -346,10 +360,10 @@ function BoardImpl({
             }
             className={mine ? "marble-hit cursor-pointer" : undefined}
           >
+            {isSel && <circle className="sel-halo" r={MARBLE_R * 1.5} fill={`url(#${ids.selHalo})`} />}
             <MarbleArt color={m.color} ids={ids} lifted={isSel} />
-            {isSel && (
-              <circle r={MARBLE_R * 1.02} fill="none" stroke="var(--color-glacier)" strokeWidth={1.1} opacity={0.95} />
-            )}
+            {isSel && <circle r={MARBLE_R} fill={`url(#${ids.selRim})`} />}
+            {mine && <circle className="focus-ring" r={MARBLE_R + 0.75} fill="none" strokeWidth={0.55} />}
             {!isSel && lastDest.has(m.cell) && (
               <circle r={MARBLE_R * 1.02} fill="none" stroke="var(--color-ember)" strokeWidth={0.6} opacity={0.5} />
             )}
