@@ -79,14 +79,43 @@ body {
   outline: 2px solid var(--color-glacier);
   outline-offset: 2px;
 }
-.marble-hit:focus-visible,
-.handle-hit:focus-visible {
+/* Board pieces draw their own focus indicator, so hide the browser's box outline,
+   which some browsers (Safari) also show after a mouse click. */
+.marble-hit,
+.handle-hit {
   outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.marble-hit:focus-visible circle:nth-of-type(1),
+.marble-hit .focus-ring {
+  stroke: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.marble-hit:focus-visible .focus-ring {
+  opacity: 0.9;
+}
 .handle-hit:focus-visible circle:nth-of-type(2) {
   stroke: var(--color-glacier);
   stroke-width: 1.4px;
+}
+
+/* Selected marbles breathe gently. */
+.sel-halo {
+  animation: sel-breathe 2.4s ease-in-out infinite;
+}
+@keyframes sel-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sel-halo {
+    animation: none;
+  }
 }
 .marble-hit:hover {
   filter: brightness(1.12);
