@@ -3,7 +3,7 @@
 [![CI](https://github.com/nathija-nimantha/edgefall/actions/workflows/ci.yml/badge.svg)](https://github.com/nathija-nimantha/edgefall/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**[Play it →](https://marble-game-beryl.vercel.app)**
+**[Play it →](https://edgefall.vercel.app)**
 
 A two-player marble strategy game on a hexagonal board. Move your marbles in lines, outnumber the
 other side to push, and knock six of their marbles off the edge.
@@ -18,7 +18,7 @@ Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS 4 �
 
 ## Getting started
 
-Requires Node.js 22.18+ (CI and Vercel use Node 24, see `.nvmrc`).
+Requires Node.js 22.18+ (CI and Vercel use Node 26, see `.nvmrc`).
 
 ```bash
 git clone git@github.com:nathija-nimantha/edgefall.git

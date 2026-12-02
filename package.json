@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/nathija-nimantha/edgefall.git"
   },
-  "homepage": "https://marble-game-beryl.vercel.app",
+  "homepage": "https://edgefall.vercel.app",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
